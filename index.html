@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>2 FAST 2 FURIOUS</title>
+<style>
+body{margin:0;background:#000;overflow:hidden;font-family:Arial;color:white;text-align:center}
+#game{width:100vw;height:100vh;position:relative;overflow:hidden;background:#1a1200}
+.road{position:absolute;left:50%;transform:translateX(-50%);width:92%;max-width:440px;height:100%;background:#1a1a1a;border-left:4px solid #00e5ff;border-right:4px solid #00e5ff}
+.centerLine{position:absolute;left:50%;transform:translateX(-50%);width:8px;height:100%;background:repeating-linear-gradient(#ffcc00 0 60px,transparent 60px 120px)}
+#citySky{position:absolute;top:0;left:0;right:0;text-align:center;font-size:30px;z-index:1}
+#car{position:absolute;bottom:110px;left:50%;transform:translateX(-50%);font-size:52px;z-index:12;transition:left .07s}
+.rival{position:absolute;font-size:46px;z-index:10}
+#police{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-size:44px;z-index:9}
+.coin{position:absolute;font-size:30px;z-index:5}
+#hud{position:absolute;top:0;left:0;right:0;padding:9px;display:flex;justify-content:space-between;z-index:20;background:rgba(0,0,0,.75);font-weight:bold;font-size:12px}
+#pos{position:absolute;top:38px;left:10px;font-size:24px;font-weight:bold;color:#ffcc00;z-index:20}
+#elimTimer{position:absolute;top:38px;left:50%;transform:translateX(-50%);font-size:15px;font-weight:bold;color:#ff4444;z-index:20;background:#000a;padding:4px 10px;border-radius:20px;display:none}
+#heat{position:absolute;top:38px;right:10px;font-weight:bold;color:#ff4444;z-index:20;font-size:11px}
+#nitroBar{position:absolute;top:70px;left:10px;right:10px;height:10px;background:#333;border-radius:10px;z-index:20;overflow:hidden}
+#nitroFill{height:100%;width:100%;background:linear-gradient(90deg,#00e5ff,#ff00ff)}
+#progress{position:absolute;top:84px;left:10px;right:10px;height:8px;background:#222;border-radius:10px;z-index:20;overflow:hidden}
+#progFill{height:100%;width:0%;background:#00ff88}
+#elimBanner{position:absolute;top:112px;left:0;right:0;text-align:center;font-size:26px;font-weight:bold;color:#ff0000;z-index:25;display:none}
+#cityLabel{position:absolute;top:96px;left:0;right:0;text-align:center;font-size:13px;font-weight:bold;z-index:20}
+#musicBtn{position:absolute;top:118px;right:10px;z-index:25;background:#ff00ff;color:#fff;padding:8px 12px;font-size:12px;border:none;border-radius:20px}
+#nowPlaying{position:absolute;top:118px;left:10px;z-index:25;background:#000a;padding:6px 10px;border-radius:20px;font-size:11px;color:#00ff88;max-width:60%;overflow:hidden;white-space:nowrap}
+#controls{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:space-between;padding:0 8px;z-index:20;gap:5px}
+button{padding:13px 10px;font-size:13px;font-weight:bold;border-radius:14px;border:none;background:#ffcc00}
+#nitroBtn{background:#00e5ff}#driftBtn{background:#ff00ff;color:#fff}
+#welcomeScreen,#loadingScreen,#startScreen,#garageScreen,#trackScreen,#levelScreen,#musicScreen{position:absolute;inset:0;background:rgba(0,0,0,.95);z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;overflow-y:auto}
+#startScreen,#garageScreen,#trackScreen,#levelScreen,#musicScreen{display:none;z-index:30}
+#loadingScreen{z-index:50;background:#000;padding:0}
+.posterImg{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;opacity:.85}
+.posterSmall{width:92%;max-width:320px;border-radius:14px;border:3px solid #ffcc00;margin:8px}
+.loadOverlay{position:relative;z-index:2;background:rgba(0,0,0,.55);padding:14px;border-radius:16px;width:88%}
+h1{font-size:30px;margin:0;color:#ffcc00}
+.welcomeTitle{font-size:34px;color:#ffcc00;margin:5px}
+.loadBar{width:80%;max-width:300px;height:14px;background:#222;border-radius:10px;overflow:hidden;margin:12px auto}
+#loadFill{height:100%;width:0%;background:linear-gradient(90deg,#ff00ff,#ffcc00)}
+.card{background:#222;border:2px solid #444;border-radius:14px;padding:8px;margin:5px;width:94%;max-width:340px}
+.card.unlocked{border-color:#00ff88}.card.locked{opacity:.6}.card.boss{border-color:#ff0000;background:#2a0000}.card.music{border-color:#ff00ff}
+p{color:#ccc;margin:3px;font-size:13px}
+@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+.pulse{animation:pulse 1.2s infinite}
+</style>
+</head>
+<body>
+<div id="game">
+<div class="road"><div class="centerLine"></div></div>
+<div id="citySky">🏜️🏎️🌇</div>
+<div id="hud"><span id="score">SCORE 0</span><span id="coins">🪙 0</span><span id="timer">⏱️ 90s</span><span id="speed">0</span></div>
+<div id="pos">P4/4</div><div id="elimTimer">💥 ELIM IN 15s</div><div id="heat">⭐ HEAT 0</div>
+<div id="nitroBar"><div id="nitroFill"></div></div><div id="progress"><div id="progFill"></div></div>
+<div id="cityLabel">ABU DHABI - L1</div>
+<div id="nowPlaying">🎵 LA VOY VOY STYLE</div>
+<button id="musicBtn" onclick="toggleMusic()">🔊 MUSIC: ON</button>
+<audio id="welcomeAudio" loop></audio><audio id="customAudio" loop></audio>
+<div id="elimBanner">💥 ELIMINATED!</div>
+<div id="car">🏎️</div><div id="police">🚓</div>
+<div id="controls"><button onclick="move(-1)">◀</button><button id="driftBtn" onclick="drift()">DRIFT 💨</button><button id="nitroBtn" onclick="boost()">NITRO 🔥</button><button onclick="move(1)">▶</button></div>
+
+<!-- LOADING WITH POSTER -->
+<div id="loadingScreen">
+<img src="poster.jpg" class="posterImg" onerror="this.style.display='none'">
+<div class="loadOverlay">
+<div style="font-size:50px" class="pulse">🏎️</div><h1>2 FAST 2 FURIOUS</h1><p>LOADING WORLD TOUR...</p>
+<div class="loadBar"><div id="loadFill"></div></div><p id="loadPct">0%</p>
+<p style="color:#ff00ff">🎵 LA VOY VOY STYLE - PLAYING...</p>
+<button onclick="enableAudio()" style="background:#ff00ff;color:#fff;margin-top:10px">🔊 TAP TO HEAR LA VOY VOY</button>
+</div>
+</div>
+
+<!-- WELCOME WITH POSTER -->
+<div id="welcomeScreen" style="display:none">
+<img src="poster.jpg" class="posterSmall" onerror="this.style.display='none'">
+<div class="welcomeTitle">WELCOME TO<br>2 FAST 2 FURIOUS</div>
+<p style="font-size:16px;color:#fff;font-weight:bold">Family First, Race Second 🏁</p>
+<p>🎵 Now Playing: LA VOY VOY STYLE</p><p id="myWelcomeTrack">🇦🇪 ABU DHABI - LEVEL 1</p>
+<div class="card music"><b>📁 USE REAL LA VOY VOY SONG</b><p>Pick your La Voy Voy MP3 from phone. It will play on loading!</p><input type="file" accept="audio/*" onchange="loadWelcomeSong(event)"><p id="welcomeLabel" style="color:#00ff88">Using built-in LA VOY VOY STYLE beat</p></div>
+<button onclick="enterGame()" style="background:#00ff88;padding:16px 38px;font-size:20px;margin-top:8px">▶ ENTER GARAGE</button>
+<button onclick="toggleMusic()" style="background:#222;color:#fff;border:2px solid #ff00ff">🔊 MUSIC ON / OFF</button>
+</div>
+
+<div id="startScreen">
+<img src="poster.jpg" class="posterSmall" style="max-width:260px" onerror="this.style.display='none'">
+<h1>2 FAST 2 FURIOUS</h1><p>🌍 WORLD TOUR - 49 RACES - 🎵 LA VOY VOY</p>
+<p id="myCarLabel">🏎️ MARK X</p><p id="myTrackLabel">🇦🇪 ABU DHABI - LEVEL 1</p><p id="myLevelLabel">Level 1: Desert Sprint</p><p id="totalCoinsLabel">Coins: 0</p>
+<p style="color:#ffcc00;font-weight:bold;font-size:12px">🏆 ONLY P1 VICTORY UNLOCKS NEXT LEVEL!</p>
+<button onclick="showMusic()" style="background:#ff00ff;color:#fff;padding:12px 28px">🎵 MUSIC</button>
+<button onclick="showLevels()" style="background:#00e5ff;padding:12px 28px">🎯 SELECT LEVEL</button>
+<button onclick="showTracks()" style="background:#ffcc00;padding:12px 28px">🌍 SELECT CITY</button>
+<button onclick="showGarage()" style="background:#fff;padding:12px 28px">🅿️ GARAGE</button>
+<button onclick="startGame()" style="padding:16px 38px;font-size:20px">▶ START RACE</button>
+<p style="font-size:11px">V2.0 FINAL - 2 FAST 2 FURIOUS - DODGE INFRONT</p>
+</div>
+
+<div id="musicScreen"><h1>🎵 MUSIC</h1>
+<div class="card music"><b>🎵 LA VOY VOY STYLE</b><p>Welcome / Loading</p><button onclick="selectBeat('lavoy')">PLAY THIS</button></div>
+<div class="card music"><b>🎵 TOKYO DRIFT STYLE</b><p>Boss Races</p><button onclick="selectBeat('tokyo')">PLAY THIS</button></div>
+<div class="card music"><b>🎵 FAMILY RIDE STYLE</b><p>Normal Races</p><button onclick="selectBeat('family')">PLAY THIS</button></div>
+<div class="card music"><b>🎵 NITROUS STYLE</b><p>Elimination</p><button onclick="selectBeat('nitrous')">PLAY THIS</button></div>
+<div class="card"><b>📁 YOUR SONGS</b><p>Pick MP3 from phone for races</p><input type="file" accept="audio/*" onchange="loadCustomSong(event)"><p id="customLabel" style="color:#00ff88">No custom song yet</p><button onclick="playCustom()">▶ PLAY MY SONG</button><button onclick="stopCustom()">⏹ STOP MY SONG</button></div>
+<button onclick="hideMusic()" style="background:#ff4444;color:#fff">BACK</button></div>
+
+<div id="levelScreen"><h1 id="levelTitle">LEVELS</h1><div id="levelList"></div><button onclick="hideLevels()" style="background:#ff4444;color:#fff">BACK</button></div>
+<div id="trackScreen"><h1>🌍 WORLD TOUR</h1><div id="trackList"></div><button onclick="hideTracks()" style="background:#ff4444;color:#fff">BACK</button></div>
+<div id="garageScreen"><h1>GARAGE</h1><p id="garageCoins">Coins: 0</p><div id="garageList"></div><button onclick="hideGarage()" style="background:#ff4444;color:#fff">BACK</button></div>
+</div>
+
+<script>
+let audioCtx=null, musicOn=true, musicTimer=null, engineOsc=null, engineGain=null, currentBeat='lavoy', customSongURL=null, usingCustom=false, welcomeSongURL=null, usingWelcomeCustom=false;
+let beats={lavoy:{name:'LA VOY VOY STYLE 🎵',bpm:105,notes:[220,220,247,262,262,247,220,196]},tokyo:{name:'TOKYO DRIFT STYLE 🇯🇵',bpm:160,notes:[220,220,261,294,329,294,261,220]},family:{name:'FAMILY RIDE STYLE 🏁',bpm:100,notes:[110,110,130,165,130,110,98,110]},nitrous:{name:'NITROUS STYLE 🔥',bpm:150,notes:[147,175,147,196,175,147,131,147]}};
+function enableAudio(){ if(!audioCtx){ audioCtx=new (window.AudioContext||window.webkitAudioContext)(); } if(audioCtx.state==='suspended') audioCtx.resume(); playWelcomeMusic(); }
+function playNote(freq,dur,type='square',vol=0.08){ if(!audioCtx||!musicOn||usingCustom) return; let o=audioCtx.createOscillator(); let g=audioCtx.createGain(); o.type=type; o.frequency.value=freq; g.gain.value=vol; o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+dur); }
+function playWelcomeMusic(){ if(usingWelcomeCustom && welcomeSongURL){ let a=document.getElementById('welcomeAudio'); a.src=welcomeSongURL; if(musicOn) a.play(); document.getElementById('nowPlaying').innerText='🎵 LA VOY VOY - YOUR SONG'; return; } if(!audioCtx) return; if(musicTimer) clearInterval(musicTimer); let beat=beats.lavoy; document.getElementById('nowPlaying').innerText='🎵 '+beat.name; let i=0; let interval=60000/beat.bpm/2; musicTimer=setInterval(()=>{ if(!musicOn||playing) return; let n=beat.notes[i%beat.notes.length]; playNote(n,0.22,'triangle',0.08); if(i%2===0) playNote(55,0.14,'sine',0.14); i++; },interval); }
+function playMusic(){ if(usingCustom){ playCustom(); return; } if(!audioCtx) return; if(musicTimer) clearInterval(musicTimer); let beat=beats[currentBeat]; document.getElementById('nowPlaying').innerText='🎵 '+beat.name; let i=0; let interval=60000/beat.bpm/2; musicTimer=setInterval(()=>{ if(!musicOn||!playing) return; let n=beat.notes[i%beat.notes.length]; playNote(n,0.18,'square',0.05); if(i%2===0) playNote(55,0.12,'sine',0.12); i++; },interval); }
+function selectBeat(name){ currentBeat=name; usingCustom=false; document.getElementById('customAudio').pause(); if(musicTimer) clearInterval(musicTimer); if(audioCtx) playMusic(); else alert('Tap ENABLE SOUND first!'); }
+function toggleMusic(){ musicOn=!musicOn; document.getElementById('musicBtn').innerText=musicOn?'🔊 MUSIC: ON':'🔇 MUSIC: OFF'; if(!musicOn){ if(musicTimer) clearInterval(musicTimer); stopEngine(); document.getElementById('customAudio').pause(); document.getElementById('welcomeAudio').pause(); } else { if(!playing) playWelcomeMusic(); else playMusic(); } }
+function loadWelcomeSong(e){ let f=e.target.files[0]; if(!f) return; welcomeSongURL=URL.createObjectURL(f); usingWelcomeCustom=true; document.getElementById('welcomeLabel').innerText='Loaded: '+f.name+' - Will play on loading!'; let a=document.getElementById('welcomeAudio'); a.src=welcomeSongURL; if(musicOn) a.play(); if(musicTimer) clearInterval(musicTimer); document.getElementById('nowPlaying').innerText='🎵 LA VOY VOY: '+f.name; alert('Your La Voy Voy song will now play on loading + welcome!'); }
+function loadCustomSong(e){ let f=e.target.files[0]; if(!f) return; customSongURL=URL.createObjectURL(f); document.getElementById('customLabel').innerText='Loaded: '+f.name; usingCustom=true; let a=document.getElementById('customAudio'); a.src=customSongURL; a.play(); if(musicTimer) clearInterval(musicTimer); }
+function playCustom(){ if(!customSongURL){ alert('Add a song first'); return; } usingCustom=true; let a=document.getElementById('customAudio'); a.src=customSongURL; if(musicOn) a.play(); if(musicTimer) clearInterval(musicTimer); }
+function stopCustom(){ usingCustom=false; document.getElementById('customAudio').pause(); if(audioCtx) playMusic(); }
+function playCoin(){ playNote(880,0.1,'sine',0.15); setTimeout(()=>playNote(1320,0.15,'sine',0.15),80); }
+function playNitro(){ if(!audioCtx||!musicOn) return; let o=audioCtx.createOscillator(); let g=audioCtx.createGain(); o.type='sawtooth'; o.frequency.setValueAtTime(200,audioCtx.currentTime); o.frequency.exponentialRampToValueAtTime(1200,audioCtx.currentTime+0.6); g.gain.setValueAtTime(0.12,audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.01,audioCtx.currentTime+0.6); o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+0.6); }
+function playDrift(){ playNote(300,0.3,'sawtooth',0.08); }
+function playElim(){ playNote(80,0.5,'sawtooth',0.2); }
+function playWin(){ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>playNote(f,0.25,'triangle',0.15),i*180)); }
+function playLose(){ [400,300,200,100].forEach((f,i)=>setTimeout(()=>playNote(f,0.25,'sawtooth',0.1),i*200)); }
+function startEngine(){ if(!audioCtx||!musicOn||engineOsc||usingCustom) return; engineOsc=audioCtx.createOscillator(); engineGain=audioCtx.createGain(); engineOsc.type='sawtooth'; engineOsc.frequency.value=80; engineGain.gain.value=0.04; engineOsc.connect(engineGain); engineGain.connect(audioCtx.destination); engineOsc.start(); }
+function updateEngine(){ if(engineOsc&&engineGain){ engineGain.gain.value=nitroActive?0.09:0.04; engineOsc.frequency.value=nitroActive?180:80+progress*0.5; } }
+function stopEngine(){ if(engineOsc){ try{engineOsc.stop();}catch(e){} engineOsc=null; engineGain=null; } }
+let loadP=0; let loadIv=setInterval(()=>{ loadP+=Math.random()*18; if(loadP>=100){ loadP=100; clearInterval(loadIv); setTimeout(()=>{ document.getElementById('loadingScreen').style.display='none'; document.getElementById('welcomeScreen').style.display='flex'; },400); } document.getElementById('loadFill').style.width=loadP+'%'; document.getElementById('loadPct').innerText=Math.floor(loadP)+'%'; },300);
+function enterGame(){ document.getElementById('welcomeScreen').style.display='none'; document.getElementById('welcomeAudio').pause(); if(musicTimer) clearInterval(musicTimer); currentBeat='family'; if(audioCtx && musicOn) playMusic(); else if(!audioCtx) enableAudio(); document.getElementById('startScreen').style.display='flex'; }
+function showMusic(){ document.getElementById('musicScreen').style.display='flex'; }
+function hideMusic(){ document.getElementById('musicScreen').style.display='none'; }
+let x=50, policeX=50, score=0, coinCount=parseInt(localStorage.getItem('sk_coins')||'0'), timeLeft=90, playing=false, nitro=100, nitroActive=false, heat=0, drifting=false, progress=0, rivals=[], myPos=4, elimCountdown=15, aliveRivals=3;
+let owned=JSON.parse(localStorage.getItem('sk_owned')||'["markx"]');
+let currentCar=localStorage.getItem('sk_car')||'markx';
+let currentCity=localStorage.getItem('sk_city_v17')||'abudhabi';
+let currentLevel=parseInt(localStorage.getItem('sk_level_v17')||'1');
+let progressMap=JSON.parse(localStorage.getItem('sk_progress_v17')||'{"abudhabi":1}');
+let carEmoji={'markx':'🏎️','audi':'🚘','hell':'🏁','lambo':'🔥'};
+let carName={'markx':'MARK X','audi':'AUDI RS7','hell':'HELL DEMON V8','lambo':'LAMBO STORM'};
+let carSpeed={'markx':180,'audi':240,'hell':290,'lambo':340};
+let cities=[{id:'abudhabi',name:'ABU DHABI',flag:'🇦🇪',sky:'🏜️🏎️🌇',bg:'#1a1200',desc:'Desert F1'},{id:'newyork',name:'NEW YORK',flag:'🇺🇸',sky:'🗽🏙️🌃',bg:'#0a0a1a',desc:'Times Square'},{id:'rio',name:'RIO',flag:'🇧🇷',sky:'🏖️🌴☀️',bg:'#001a0a',desc:'Beach Run'},{id:'london',name:'LONDON',flag:'🇬🇧',sky:'🌧️🏰🚌',bg:'#0a0a12',desc:'Rainy Streets'},{id:'milan',name:'MILAN',flag:'🇮🇹',sky:'🏛️🛍️✨',bg:'#0a0a0a',desc:'Fashion Capital'},{id:'rome',name:'ROME',flag:'🇮🇹',sky:'🏛️🏟️🍕',bg:'#140a00',desc:'Colosseum'},{id:'barcelona',name:'BARCELONA',flag:'🇪🇸',sky:'🏖️⚽🌇',bg:'#0a001a',desc:'FINAL CITY'}];
+function getLevels(cityId){ let c=cities.find(x=>x.id===cityId); return [{n:1,name:'Desert Sprint',mode:'normal',opp:['🚗','🚙','🚕'],oppSpeed:1.6,time:90,reward:50,desc:'Easy'},{n:2,name:'City Rush',mode:'normal',opp:['🚘','🚗','🚙'],oppSpeed:2.0,time:85,reward:70,desc:'Faster rivals'},{n:3,name:'Elimination Heat',mode:'elim',opp:['🚘','🚕','🚙'],oppSpeed:2.1,time:90,elimEvery:15,desc:'💥 Last out every 15s'},{n:4,name:'Night Chase',mode:'normal',opp:['🏁','🚘','🚗'],oppSpeed:2.4,time:80,reward:100,desc:'Police + Night'},{n:5,name:'Pro League',mode:'normal',opp:['🏁','🏁','🚘'],oppSpeed:2.8,time:75,reward:130,desc:'Pro rivals'},{n:6,name:'Elimination Pro',mode:'elim',opp:['🏁','🔥','🚘'],oppSpeed:3.0,time:85,elimEvery:10,desc:'💥 Last out every 10s'},{n:7,name:'BOSS: '+c.name+' KING',mode:'boss',opp:['🔥','🔥','🔥'],oppSpeed:3.4,time:70,reward:300,desc:'👑 Beat Boss!'}]; }
+function getCity(){ return cities.find(c=>c.id===currentCity)||cities[0]; }
+function getLevel(){ return getLevels(currentCity).find(l=>l.n===currentLevel); }
+function save(){ localStorage.setItem('sk_coins',coinCount); localStorage.setItem('sk_owned',JSON.stringify(owned)); localStorage.setItem('sk_car',currentCar); localStorage.setItem('sk_city_v17',currentCity); localStorage.setItem('sk_level_v17',currentLevel); localStorage.setItem('sk_progress_v17',JSON.stringify(progressMap)); }
+function updateLabels(){ let c=getCity(), l=getLevel(); document.getElementById('car').innerText=carEmoji[currentCar]; document.getElementById('myCarLabel').innerText=carEmoji[currentCar]+' '+carName[currentCar]; document.getElementById('myTrackLabel').innerText=c.flag+' '+c.name+' - LEVEL '+l.n; document.getElementById('myLevelLabel').innerText='Level '+l.n+': '+l.name; document.getElementById('totalCoinsLabel').innerText='Coins: '+coinCount+' 🪙'; document.getElementById('myWelcomeTrack').innerText=c.flag+' '+c.name+' - LEVEL '+l.n; document.getElementById('game').style.background=c.bg; document.getElementById('citySky').innerText=c.sky; document.getElementById('cityLabel').innerText=c.flag+' '+c.name+' - L'+l.n+' '+l.name; }
+updateLabels();
+function showGarage(){ let h=''; [['markx',0],['audi',200],['hell',500],['lambo',1000]].forEach(([id,cost])=>{ let o=owned.includes(id), s=currentCar===id; h+=`<div class="card ${s?'unlocked':''}"><div style="font-size:32px">${carEmoji[id]}</div><b>${carName[id]}</b><p>Speed ${carSpeed[id]} • ${o?'Owned':cost+' 🪙'}</p><button onclick="buyOrSelect('${id}',${cost})">${o?'SELECT':'BUY'}</button></div>`; }); document.getElementById('garageList').innerHTML=h; document.getElementById('garageCoins').innerText='Coins: '+coinCount; document.getElementById('garageScreen').style.display='flex'; }
+function hideGarage(){ document.getElementById('garageScreen').style.display='none'; }
+function buyOrS
